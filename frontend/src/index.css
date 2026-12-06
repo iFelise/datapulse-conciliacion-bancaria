@@ -1,0 +1,825 @@
+@import "@fontsource-variable/commissioner";
+@import "@fontsource-variable/piazzolla";
+@import "tailwindcss";
+
+/*
+  DATAPULSE: dos tintas sobre papel blanco, como un informe bancario.
+  Azul el banco, vino las ventas. Donde se montan sale la tercera, y esa es la respuesta: lo oscuro
+  cuadra y lo que conserva su color está solo. --color-over no se eligió a ojo: es el producto de las
+  otras dos, lo mismo que calcula `multiply`. El color fuerte vive solo en las barras.
+  Piazzolla lleva títulos y totales; Commissioner, los renglones y controles.
+*/
+@theme {
+  --font-sans: "Commissioner Variable", "Segoe UI", sans-serif;
+  --font-display: "Piazzolla Variable", Georgia, serif;
+
+  --color-paper: #ffffff;
+  --color-bank: #3a78b4;
+  --color-sales: #c0707f;
+  --color-over: #2c355a;
+  --color-ink: #1a2238;
+  --color-soft: #535b70;
+  --color-bank-ink: #2b548c;
+  --color-sales-ink: #8f2f4c;
+  --color-bank-tint: #e8eef7;
+  --color-sales-tint: #f8eaee;
+  --color-review: #f4f5f9;
+  --color-rule: #dcdfe8;
+  --color-edge: #767f94;
+}
+
+:root {
+  --gutter: clamp(1rem, 2.6vw, 2.25rem);
+  --stuck: 3rem;
+  scroll-padding-top: 6rem;
+  @media (width >= 72rem) {
+    --stuck: 3.5rem;
+  }
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 1rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  button,
+  summary,
+  select,
+  label.drop {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  h1:focus {
+    outline: none;
+  }
+  ::selection {
+    background: var(--color-over);
+    color: #fff;
+  }
+}
+
+@layer components {
+  /* Barra --------------------------------------------------------------- */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    min-height: 3.5rem;
+    padding-inline: var(--gutter);
+    background: var(--color-over);
+    color: #fff;
+    :focus-visible {
+      outline-color: #fff;
+      outline-offset: -4px;
+    }
+  }
+  .brand {
+    font: 750 1.5rem/1 var(--font-display);
+  }
+  .bar:not(.bar-result) {
+    padding-block: 0.75rem;
+  }
+  /* En pantallas angostas solo los filtros quedan a la vista al bajar. */
+  .bar-result {
+    position: sticky;
+    top: -3.5rem;
+    z-index: 3;
+    gap: 0 0.75rem;
+    @media (width >= 72rem) {
+      top: 0;
+      flex-wrap: nowrap;
+    }
+  }
+  .download {
+    height: 2.5rem;
+    margin-block: 0.5rem;
+    padding-inline: 1.1rem;
+    border-radius: 4px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-weight: 600;
+    white-space: nowrap;
+    &:hover:enabled {
+      background: var(--color-bank-tint);
+    }
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+  }
+  .filters {
+    order: 1;
+    flex: 1 0 100%;
+    display: flex;
+    min-width: 0;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: calc(var(--gutter) - 0.75rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+    @media (width >= 72rem) {
+      order: 0;
+      flex: 0 1 auto;
+      margin-inline: auto 0;
+      padding: 0;
+    }
+    button {
+      flex: none;
+      height: 3rem;
+      padding-inline: 0.75rem;
+      font-weight: 500;
+      @media (width >= 72rem) {
+        height: 3.5rem;
+      }
+      &:hover:not([aria-pressed="true"]) {
+        box-shadow: inset 0 -4px var(--color-bank);
+      }
+      &[aria-pressed="true"] {
+        font-weight: 650;
+        box-shadow: inset 0 -4px #fff;
+      }
+    }
+  }
+
+  /* Botones ------------------------------------------------------------- */
+  .button,
+  .button-quiet {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid var(--color-over);
+    border-radius: 4px;
+  }
+  .button,
+  .button-quiet:hover:enabled {
+    background: var(--color-over);
+    color: #fff;
+  }
+  .button:hover:enabled {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .link {
+    min-height: 1.5rem;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+  .error:not(:empty) {
+    width: fit-content;
+    padding: 0.6rem 0.9rem;
+    margin-block: 0.5rem;
+    background: #fff;
+    color: var(--color-sales-ink);
+    border: 1px solid;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .note {
+    max-width: 75ch;
+  }
+  .bank-text {
+    color: var(--color-bank-ink);
+  }
+  .sales-text {
+    color: var(--color-sales-ink);
+  }
+
+  .page {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: 0 var(--gutter) 6rem;
+  }
+  h1 {
+    font: 650 clamp(1.625rem, 2.4vw, 2rem) / 1.15 var(--font-display);
+    text-wrap: balance;
+  }
+
+  /* Inicio: banco y ventas a los lados, conciliar en el centro ------------- */
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.25rem 3rem;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+    p {
+      margin-top: 0.6rem;
+      max-width: 70ch;
+      font-size: 1.125rem;
+    }
+  }
+  .plates {
+    display: grid;
+    border: 1px solid var(--color-rule);
+    @media (width >= 60rem) {
+      grid-template-columns: minmax(0, 1fr) 15rem minmax(0, 1fr);
+    }
+  }
+  .half {
+    min-width: 0;
+    padding: 1.5rem 1.25rem 2rem;
+    border-top: 6px solid;
+    @media (width >= 60rem) {
+      grid-row: 1;
+      padding: 1.75rem 2rem 2.25rem;
+    }
+  }
+  .half-bank {
+    background: var(--color-bank-tint);
+    border-color: var(--color-bank);
+  }
+  .half-sales {
+    background: var(--color-sales-tint);
+    border-color: var(--color-sales);
+    @media (width >= 60rem) {
+      grid-column: 3;
+    }
+  }
+  .half-title {
+    font: 650 2.125rem/1.1 var(--font-display);
+    margin-bottom: 1rem;
+  }
+  .drop {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    min-height: 7rem;
+    padding: 1.1rem 1.25rem;
+    background: #fff;
+    border: 1px solid var(--color-edge);
+    border-radius: 4px;
+    @media (width >= 60rem) {
+      min-height: clamp(13rem, 30svh, 20rem);
+    }
+    &:hover,
+    &[data-over] {
+      border-color: var(--color-ink);
+      .drop-name {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.2em;
+      }
+    }
+    &[data-over] {
+      outline: 4px solid var(--color-ink);
+    }
+    &[data-filled] {
+      min-height: 0;
+    }
+    &:focus-within:has(:focus-visible) {
+      outline: 3px solid var(--color-ink);
+      outline-offset: 3px;
+    }
+  }
+  .drop-name {
+    font-size: 1.1875rem;
+    line-height: 1.25;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .columns {
+    margin-top: 1.5rem;
+    min-width: 0;
+    legend {
+      font-weight: 650;
+      margin-bottom: 0.5rem;
+    }
+    .note {
+      margin-block: 0.9rem;
+    }
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.75rem 1rem;
+  }
+  .field span {
+    display: block;
+    font-weight: 500;
+  }
+  .field :is(select, input),
+  .submit input,
+  .search {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.7rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 1px solid var(--color-edge);
+    border-radius: 4px;
+  }
+  .field :is(select, input) {
+    width: 100%;
+    &[aria-invalid="true"] {
+      box-shadow: inset 0 0 0 3px var(--color-ink);
+    }
+  }
+  .sample {
+    overflow-x: auto;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    :is(th, td) {
+      text-align: left;
+      padding: 0.3rem 1rem 0.3rem 0;
+      white-space: nowrap;
+      max-width: 18rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    th {
+      border-bottom: 1px solid;
+      font-weight: 650;
+    }
+  }
+  .submit {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem 1.25rem;
+    background: var(--color-over);
+    color: #fff;
+    :focus-visible {
+      outline-color: #fff;
+    }
+    input {
+      width: 4.5rem;
+      margin-right: 0.5rem;
+      text-align: right;
+    }
+    label {
+      font-weight: 500;
+    }
+    .error {
+      margin: 0;
+    }
+    @media (width >= 60rem) {
+      grid-area: 1 / 2;
+      padding: 2rem 1.25rem;
+    }
+  }
+  .submit-days {
+    display: block;
+    margin-top: 0.5rem;
+  }
+  .button-press {
+    min-height: 3.25rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 1.125rem;
+    font-weight: 650;
+    border-radius: 4px;
+    &:hover:enabled {
+      background: var(--color-bank-tint);
+    }
+  }
+
+  /* Totales --------------------------------------------------------------- */
+  .totals {
+    container-type: inline-size;
+    padding-top: clamp(1.25rem, 2.5vw, 2rem);
+    dl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem clamp(1.5rem, 4vw, 3.5rem);
+      margin-bottom: 0.9rem;
+    }
+    dl > :last-child {
+      @media (width >= 60rem) {
+        margin-left: auto;
+        text-align: right;
+      }
+    }
+    dt {
+      font-weight: 600;
+    }
+    .plot {
+      height: 1.5rem;
+    }
+    .ink {
+      height: 1.15rem;
+    }
+  }
+  .total {
+    font: 600 min(clamp(1.625rem, 3.1vw, 2.75rem), calc(100cqw / var(--longest) / 0.58)) / 1.1 var(--font-display);
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+
+  /* Resultado ------------------------------------------------------------ */
+  .result-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+    padding-block: 1.5rem 1rem;
+    > div {
+      flex: 1 1 22rem;
+    }
+    p {
+      margin-top: 0.35rem;
+    }
+  }
+  .search {
+    flex: 1 1 12rem;
+    @media (width >= 40rem) {
+      max-width: 20rem;
+    }
+    &::placeholder {
+      color: var(--color-soft);
+      opacity: 1;
+    }
+  }
+  .ledger {
+    --value: calc(var(--digits) * 0.6em + 1.5rem);
+    --date: 4.25rem;
+    --plot: clamp(11rem, 38vw - 13rem, 24rem);
+    margin-inline: calc(var(--gutter) * -1);
+    border-top: 2px solid var(--color-ink);
+    @media (width >= 60rem) {
+      border: 0;
+    }
+  }
+  .ledger-head {
+    display: none;
+  }
+  .empty {
+    padding: 3rem var(--gutter);
+    font-size: 1.1875rem;
+  }
+
+  /* En celular cada cruce se apila: el banco, las dos tintas y la venta. La fecha lleva el color de su lado. */
+  .row {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem var(--gutter);
+    border-bottom: 1px solid var(--color-rule);
+    &[data-state="review"] {
+      background: var(--color-review);
+    }
+  }
+  .side {
+    ul li {
+      display: grid;
+      grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+      column-gap: 0.6rem;
+    }
+    .what {
+      overflow-wrap: anywhere;
+    }
+  }
+  .side time,
+  .side .value {
+    white-space: nowrap;
+  }
+  .value {
+    font-weight: 650;
+    text-align: right;
+  }
+  .missing {
+    color: var(--color-bank-ink);
+    font-weight: 600;
+  }
+  .side-sales .missing {
+    color: var(--color-sales-ink);
+  }
+  .side time {
+    color: var(--color-soft);
+    @media (width < 60rem) {
+      color: var(--color-bank-ink);
+      font-weight: 600;
+    }
+  }
+  .side-sales time {
+    @media (width < 60rem) {
+      color: var(--color-sales-ink);
+    }
+  }
+  @media (width < 22rem) {
+    .side ul li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      .what {
+        grid-area: 2 / 1 / auto / -1;
+      }
+    }
+  }
+
+  .mark {
+    min-width: 0;
+    button {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 2.5rem;
+      padding-right: 1.5rem;
+      /* Señal de que el cruce se abre */
+      &::after {
+        content: "+";
+        position: absolute;
+        right: 0;
+        font-size: 1.25rem;
+        line-height: 1;
+        color: var(--color-soft);
+      }
+      &[aria-expanded="true"]::after {
+        content: "−";
+      }
+    }
+    > .plot {
+      max-width: calc(100% - 1.5rem);
+    }
+  }
+  .mark:not(:has(button)) {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-right: 1.5rem;
+    > .plot {
+      max-width: none;
+    }
+  }
+  .plot {
+    position: relative;
+    overflow-x: clip; /* al entrar, las tintas no ensanchan la página */
+    isolation: isolate;
+    display: block;
+    height: 1.15rem;
+    forced-color-adjust: none;
+  }
+  .ink {
+    position: absolute;
+    left: 0;
+    display: flex;
+    gap: 2px;
+    height: 0.9rem;
+    overflow: hidden;
+    mix-blend-mode: multiply;
+    i {
+      flex-basis: 0;
+      min-width: 0;
+    }
+  }
+  .ink-bank {
+    top: 0;
+    i {
+      background: var(--color-bank);
+    }
+  }
+  .ink-sales {
+    bottom: 0;
+    i {
+      background: var(--color-sales);
+    }
+  }
+
+  .why {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    p {
+      max-width: 70ch;
+    }
+  }
+  .verdict {
+    display: flex;
+    gap: 0.5rem;
+    button {
+      min-height: 2.5rem;
+      padding-inline: 1.1rem;
+      border: 1px solid var(--color-over);
+      border-radius: 4px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .yes,
+    .no:hover {
+      background: var(--color-over);
+      color: #fff;
+    }
+    .yes:hover {
+      background: transparent;
+      color: var(--color-ink);
+    }
+  }
+
+  @media (width >= 60rem) {
+    .ledger-head,
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--plot) minmax(0, 1fr);
+      align-items: center;
+      gap: 0;
+      padding: 0 var(--gutter);
+    }
+    .ledger-head {
+      position: sticky;
+      top: var(--stuck);
+      z-index: 2;
+      padding-block: 0.4rem;
+      background: var(--color-paper);
+      border-bottom: 2px solid var(--color-ink);
+      font-weight: 650;
+      .sales-text {
+        grid-column: 3;
+        padding-left: 1rem;
+      }
+    }
+    .row {
+      min-height: 2.75rem;
+      padding-block: 0.2rem;
+      &:not([data-state="review"]):hover {
+        background: #fafbfd;
+      }
+    }
+    .side {
+      grid-area: 1 / 1;
+      ul li {
+        grid-template-columns: var(--date) minmax(0, 1fr) var(--value);
+        column-gap: 0;
+        align-items: center;
+        padding-block: 0.1rem;
+      }
+      .value {
+        padding-right: 1rem;
+      }
+    }
+    /* Ventas es el espejo del banco: los dos valores quedan junto a las tintas. */
+    .side-sales {
+      grid-column: 3;
+      ul li {
+        grid-template-columns: var(--value) minmax(0, 1fr) var(--date);
+      }
+      :is(time, .what, .value) {
+        grid-row: 1;
+      }
+      .value {
+        grid-column: 1;
+        padding: 0 0 0 1rem;
+        text-align: left;
+      }
+      .what {
+        grid-column: 2;
+      }
+      time {
+        grid-column: 3;
+        text-align: right;
+      }
+    }
+    .mark {
+      grid-area: 1 / 2;
+    }
+    .missing-where {
+      display: none;
+    }
+    .missing {
+      display: block;
+      padding-inline: 1rem;
+      text-align: right;
+    }
+    .side-sales .missing {
+      text-align: left;
+    }
+    .why {
+      grid-column: 1 / -1;
+      padding: 0 0 0.9rem var(--date);
+    }
+    /* La explicación de lo que falta ocupa el hueco que dejó el movimiento. */
+    [data-state="only_bank"] .why,
+    [data-state="only_sales"] .why {
+      grid-area: 1 / 3;
+      gap: 0 0.75rem;
+      padding: 0.3rem 0 0.3rem 5rem;
+      p {
+        line-height: 1.25;
+      }
+    }
+    [data-state="only_sales"] .why {
+      grid-column: 1;
+      justify-content: end;
+      text-align: right;
+      padding: 0.3rem 5rem 0.3rem 0;
+    }
+  }
+  .more {
+    display: block;
+    margin: 1.5rem auto;
+  }
+  .page > .note {
+    padding-top: 1.5rem;
+  }
+  .outside {
+    margin-top: 2rem;
+    summary {
+      width: fit-content;
+      min-height: 2.75rem;
+      padding-block: 0.5rem;
+      font-weight: 650;
+    }
+    li {
+      display: grid;
+      gap: 0 1.5rem;
+      padding-block: 0.4rem;
+      overflow-wrap: anywhere;
+      @media (width >= 60rem) {
+        grid-template-columns: 8rem minmax(0, 1fr) 16rem auto;
+      }
+    }
+    .value {
+      text-align: left;
+      white-space: nowrap;
+      @media (width >= 60rem) {
+        text-align: right;
+        min-width: 8rem;
+      }
+    }
+  }
+  .undo {
+    position: fixed;
+    z-index: 4;
+    inset: auto 1rem 1rem;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    p {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.35rem 0.5rem 0.35rem 1.25rem;
+      background: var(--color-over);
+      color: #fff;
+      border-radius: 4px;
+      pointer-events: auto;
+    }
+    button {
+      min-height: 2.75rem;
+      padding-inline: 0.75rem;
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      &:focus-visible {
+        outline-color: #fff;
+        outline-offset: -4px;
+      }
+    }
+  }
+}
+
+/* Entrada en registro: cada tinta llega desde su lado hasta quedar una sobre otra. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-fresh] .ink-bank {
+    animation: register 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+    --from: -2.5rem;
+  }
+  [data-fresh] .ink-sales {
+    animation: register 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+    --from: 2.5rem;
+  }
+}
+@keyframes register {
+  from {
+    translate: var(--from) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Con colores forzados no hay tintas que multiplicar: las barras conservan su papel. */
+@media (forced-colors: active) {
+  .plot {
+    background: var(--color-paper);
+  }
+  .filters button[aria-pressed="true"] {
+    border-bottom: 5px solid Highlight;
+  }
+  .download,
+  .button-press {
+    border: 1px solid;
+  }
+}
